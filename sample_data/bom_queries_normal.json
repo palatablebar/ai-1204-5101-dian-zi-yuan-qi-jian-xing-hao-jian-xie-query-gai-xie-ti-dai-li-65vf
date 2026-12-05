@@ -1,0 +1,38 @@
+[
+  {
+    "request_id": "req-norm-001",
+    "query": "贴片电容 0805 100nF 50V X7R ±10% -40~125℃",
+    "eval_time_utc": "2026-05-15T08:00:00Z",
+    "routing_key": "hw-team-power"
+  },
+  {
+    "request_id": "req-norm-002",
+    "query": "2012M 0.1uF 50V X7R K",
+    "eval_time_utc": "2026-06-15T08:00:00Z",
+    "routing_key": "hw-team-power"
+  },
+  {
+    "request_id": "req-norm-003",
+    "query": "STM32F103C8T6 LQFP48 -40~85C",
+    "eval_time_utc": "2026-06-15T08:00:00Z",
+    "routing_key": "hw-team-mcu"
+  },
+  {
+    "request_id": "req-norm-004",
+    "query": "电阻 0603 4K7 1% AEC-Q200",
+    "eval_time_utc": "2026-06-15T08:00:00Z",
+    "routing_key": "hw-team-analog"
+  },
+  {
+    "request_id": "req-norm-005",
+    "query": "AMS1117-3.3 SOT223 -40~125℃",
+    "eval_time_utc": "2026-06-15T08:00:00Z",
+    "routing_key": "hw-team-power"
+  },
+  {
+    "request_id": "req-norm-006",
+    "query": "电感 2012M 2R2 -40~85℃",
+    "eval_time_utc": "2026-06-15T08:00:00Z",
+    "routing_key": "hw-team-rf"
+  }
+]

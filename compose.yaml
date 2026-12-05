@@ -1,0 +1,19 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "18301:8000"
+    environment:
+      BOM_QUERY_HOST: "0.0.0.0"
+      BOM_QUERY_PORT: "8000"
+      BOM_QUERY_DB_PATH: "/app/data/elec_bom_query.db"
+      BOM_QUERY_POLICY_PATH: "/app/configs/bom_lexicon_policy.json"
+      BOM_QUERY_SEED_PATH: "/app/sample_data/lexicon_seed.json"
+    volumes:
+      - bom_query_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  bom_query_data:

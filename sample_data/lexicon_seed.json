@@ -1,0 +1,312 @@
+{
+  "edition_id": "lex-2026-q1-base",
+  "description": "Base electronic component BOM synonym graph and EOL compliance edition",
+  "synonyms": [
+    {
+      "source": "STM32F103C8T6",
+      "target": "GD32F103C8T6",
+      "weight": 0.93,
+      "bidirectional": true,
+      "relation": "PIN_TO_PIN_ALT",
+      "package": "LQFP-48",
+      "temp_grade": "INDUSTRIAL",
+      "voltage_v": 3.3,
+      "dielectric": ""
+    },
+    {
+      "source": "GD32F103C8T6",
+      "target": "APM32F103C8T6",
+      "weight": 0.89,
+      "bidirectional": true,
+      "relation": "PIN_TO_PIN_ALT",
+      "package": "LQFP-48",
+      "temp_grade": "INDUSTRIAL",
+      "voltage_v": 3.3,
+      "dielectric": ""
+    },
+    {
+      "source": "APM32F103C8T6",
+      "target": "STM32F103C8T6",
+      "weight": 0.88,
+      "bidirectional": false,
+      "relation": "PIN_TO_PIN_ALT",
+      "package": "LQFP-48",
+      "temp_grade": "INDUSTRIAL",
+      "voltage_v": 3.3,
+      "dielectric": ""
+    },
+    {
+      "source": "STM32F103C8T6",
+      "target": "STM32F103CBT6",
+      "weight": 0.85,
+      "bidirectional": true,
+      "relation": "FLASH_UPGRADE",
+      "package": "LQFP-48",
+      "temp_grade": "INDUSTRIAL",
+      "voltage_v": 3.3,
+      "dielectric": ""
+    },
+    {
+      "source": "GRM21BR71H104KA01L",
+      "target": "CL21B104KBCNNNC",
+      "weight": 0.95,
+      "bidirectional": true,
+      "relation": "EQUIVALENT_MLCC",
+      "package": "0805",
+      "temp_grade": "AUTOMOTIVE_G1",
+      "voltage_v": 50.0,
+      "dielectric": "X7R"
+    },
+    {
+      "source": "CL21B104KBCNNNC",
+      "target": "C0805C104K5RACTU",
+      "weight": 0.92,
+      "bidirectional": true,
+      "relation": "EQUIVALENT_MLCC",
+      "package": "0805",
+      "temp_grade": "AUTOMOTIVE_G1",
+      "voltage_v": 50.0,
+      "dielectric": "X7R"
+    },
+    {
+      "source": "C0805C104K5RACTU",
+      "target": "0805B104K500NT",
+      "weight": 0.86,
+      "bidirectional": true,
+      "relation": "SECOND_SOURCE",
+      "package": "0805",
+      "temp_grade": "INDUSTRIAL",
+      "voltage_v": 50.0,
+      "dielectric": "X7R"
+    },
+    {
+      "source": "CL21B104KBCNNNC",
+      "target": "CL21F104ZACNNNC",
+      "weight": 0.72,
+      "bidirectional": false,
+      "relation": "LOW_GRADE_ALT",
+      "package": "0805",
+      "temp_grade": "COMMERCIAL",
+      "voltage_v": 25.0,
+      "dielectric": "Y5V"
+    },
+    {
+      "source": "CAP:0805:100nF:50V:X7R",
+      "target": "GRM21BR71H104KA01L",
+      "weight": 0.96,
+      "bidirectional": false,
+      "relation": "SPEC_TO_MPN",
+      "package": "0805",
+      "temp_grade": "AUTOMOTIVE_G1",
+      "voltage_v": 50.0,
+      "dielectric": "X7R"
+    },
+    {
+      "source": "CAP:0805:100nF:50V:X7R",
+      "target": "CL21B104KBCNNNC",
+      "weight": 0.94,
+      "bidirectional": false,
+      "relation": "SPEC_TO_MPN",
+      "package": "0805",
+      "temp_grade": "AUTOMOTIVE_G1",
+      "voltage_v": 50.0,
+      "dielectric": "X7R"
+    },
+    {
+      "source": "CAP:0603:10uF:25V:X5R",
+      "target": "GRM188R61E106MA73D",
+      "weight": 0.94,
+      "bidirectional": false,
+      "relation": "SPEC_TO_MPN",
+      "package": "0603",
+      "temp_grade": "INDUSTRIAL",
+      "voltage_v": 25.0,
+      "dielectric": "X5R"
+    },
+    {
+      "source": "GRM188R61E106MA73D",
+      "target": "CL10A106MA8NRNC",
+      "weight": 0.91,
+      "bidirectional": true,
+      "relation": "EQUIVALENT_MLCC",
+      "package": "0603",
+      "temp_grade": "INDUSTRIAL",
+      "voltage_v": 25.0,
+      "dielectric": "X5R"
+    },
+    {
+      "source": "RES:0603:4.7kOHM:1%",
+      "target": "RC0603FR-074K7L",
+      "weight": 0.96,
+      "bidirectional": false,
+      "relation": "SPEC_TO_MPN",
+      "package": "0603",
+      "temp_grade": "AUTOMOTIVE_G1",
+      "voltage_v": 75.0,
+      "dielectric": ""
+    },
+    {
+      "source": "RC0603FR-074K7L",
+      "target": "ERJ-3EKF4701V",
+      "weight": 0.93,
+      "bidirectional": true,
+      "relation": "EQUIVALENT_RES",
+      "package": "0603",
+      "temp_grade": "AUTOMOTIVE_G1",
+      "voltage_v": 75.0,
+      "dielectric": ""
+    },
+    {
+      "source": "AMS1117-3.3",
+      "target": "LM1117IMPX-3.3",
+      "weight": 0.91,
+      "bidirectional": true,
+      "relation": "LDO_ALT",
+      "package": "SOT-223",
+      "temp_grade": "AUTOMOTIVE_G1",
+      "voltage_v": 15.0,
+      "dielectric": ""
+    },
+    {
+      "source": "AMS1117-3.3",
+      "target": "NCP1117ST33T3G",
+      "weight": 0.90,
+      "bidirectional": true,
+      "relation": "LDO_ALT",
+      "package": "SOT-223",
+      "temp_grade": "AUTOMOTIVE_G1",
+      "voltage_v": 20.0,
+      "dielectric": ""
+    },
+    {
+      "source": "LM358DR",
+      "target": "LM358ADR",
+      "weight": 0.94,
+      "bidirectional": true,
+      "relation": "OPAMP_ALT",
+      "package": "SOIC-8",
+      "temp_grade": "INDUSTRIAL",
+      "voltage_v": 32.0,
+      "dielectric": ""
+    },
+    {
+      "source": "LM358DR",
+      "target": "LM2904DR",
+      "weight": 0.90,
+      "bidirectional": true,
+      "relation": "OPAMP_WIDE_TEMP",
+      "package": "SOIC-8",
+      "temp_grade": "AUTOMOTIVE_G1",
+      "voltage_v": 32.0,
+      "dielectric": ""
+    },
+    {
+      "source": "LM358N",
+      "target": "LM358DR",
+      "weight": 0.78,
+      "bidirectional": false,
+      "relation": "DIP_TO_SMD",
+      "package": "SOIC-8",
+      "temp_grade": "COMMERCIAL",
+      "voltage_v": 32.0,
+      "dielectric": ""
+    },
+    {
+      "source": "AO3400A",
+      "target": "SI2302DS",
+      "weight": 0.92,
+      "bidirectional": true,
+      "relation": "MOSFET_ALT",
+      "package": "SOT-23-3",
+      "temp_grade": "AUTOMOTIVE_G1",
+      "voltage_v": 30.0,
+      "dielectric": ""
+    },
+    {
+      "source": "IND:0805:2.2uH",
+      "target": "LQM21PN2R2NGRD",
+      "weight": 0.93,
+      "bidirectional": false,
+      "relation": "SPEC_TO_MPN",
+      "package": "0805",
+      "temp_grade": "INDUSTRIAL",
+      "voltage_v": 0.0,
+      "dielectric": ""
+    },
+    {
+      "source": "LQM21PN2R2NGRD",
+      "target": "MLZ2012N2R2LT000",
+      "weight": 0.90,
+      "bidirectional": true,
+      "relation": "EQUIVALENT_IND",
+      "package": "0805",
+      "temp_grade": "AUTOMOTIVE_G1",
+      "voltage_v": 0.0,
+      "dielectric": ""
+    }
+  ],
+  "eol_rules": [
+    {
+      "rule_id": "EOL-2026-001",
+      "pattern": "LM358N",
+      "match_type": "EXACT",
+      "status": "EOL",
+      "reason": "DIP-8 through-hole package discontinued by primary vendor",
+      "effective_from": "2026-01-01T00:00:00Z",
+      "effective_until": null,
+      "rohs_compliant": true,
+      "recommended_replacement": "LM2904DR"
+    },
+    {
+      "rule_id": "ROHS-2026-002",
+      "pattern": "SN74LS*",
+      "match_type": "PREFIX",
+      "status": "ROHS_RESTRICTED",
+      "reason": "Legacy SnPb leaded finish violates RoHS 2.0 lead threshold",
+      "effective_from": "2025-07-01T00:00:00Z",
+      "effective_until": null,
+      "rohs_compliant": false,
+      "recommended_replacement": "SN74HCT00DR"
+    },
+    {
+      "rule_id": "PROHIB-2026-003",
+      "pattern": "GRM21BR71H104KA01L",
+      "match_type": "EXACT",
+      "status": "EOL",
+      "reason": "PCN-2026-0411 factory line migration effective June 2026",
+      "effective_from": "2026-06-01T00:00:00+08:00",
+      "effective_until": null,
+      "rohs_compliant": true,
+      "recommended_replacement": "CL21B104KBCNNNC"
+    },
+    {
+      "rule_id": "NRND-2026-004",
+      "pattern": "AMS1117-3.3",
+      "match_type": "EXACT",
+      "status": "NRND",
+      "reason": "Not recommended for new automotive designs due to high quiescent current",
+      "effective_from": "2026-01-01T00:00:00Z",
+      "effective_until": "2027-01-01T00:00:00Z",
+      "rohs_compliant": true,
+      "recommended_replacement": "NCP1117ST33T3G"
+    },
+    {
+      "rule_id": "PROHIB-2026-005",
+      "pattern": "CL21F104ZACNNNC",
+      "match_type": "EXACT",
+      "status": "PROHIBITED",
+      "reason": "Y5V dielectric prohibited for industrial and automotive BOMs",
+      "effective_from": "2025-01-01T00:00:00Z",
+      "effective_until": null,
+      "rohs_compliant": true,
+      "recommended_replacement": "CL21B104KBCNNNC"
+    }
+  ],
+  "ranker_policy": {
+    "temperature": 1.35,
+    "min_raw_logit": 0.85,
+    "max_free_energy": -0.45,
+    "min_token_coverage": 0.35,
+    "min_accept_probability": 0.38
+  }
+}

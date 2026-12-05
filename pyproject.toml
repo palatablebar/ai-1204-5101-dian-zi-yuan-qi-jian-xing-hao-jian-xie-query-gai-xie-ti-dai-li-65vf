@@ -1,0 +1,20 @@
+[build-system]
+requires = []
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "elec-bom-query"
+version = "1.0.0"
+description = "Electronic component shorthand query rewriting, alternative lexicon release control, and EOL compliance interception engine."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+elec-bom-query = "elec_bom_query.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

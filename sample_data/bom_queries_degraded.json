@@ -1,0 +1,38 @@
+[
+  {
+    "request_id": "req-deg-001",
+    "query": "贴片电容\u200b　０８０５／０．１㎌／５０Ｖ／Ｘ７Ｒ±１０％　－４０℃～１２５℃",
+    "eval_time_utc": "2026-06-01T00:00:00+08:00",
+    "routing_key": "deg-fullwidth-cjk"
+  },
+  {
+    "request_id": "req-deg-002",
+    "query": "LM358N DIP8 运放 0~70℃",
+    "eval_time_utc": "2026-06-01T00:00:00Z",
+    "routing_key": "deg-eol-blocked"
+  },
+  {
+    "request_id": "req-deg-003",
+    "query": "SN74LS00N 逻辑门 14pin",
+    "eval_time_utc": "2026-06-01T00:00:00Z",
+    "routing_key": "deg-rohs-prefix"
+  },
+  {
+    "request_id": "req-deg-004",
+    "query": "STM32F103C8T6 <-> GD32F103C8T6 循环替代测试",
+    "eval_time_utc": "2026-06-01T00:00:00Z",
+    "routing_key": "deg-cycle-guard"
+  },
+  {
+    "request_id": "req-deg-005",
+    "query": "请帮我订一份午饭和两杯美式咖啡",
+    "eval_time_utc": "2026-06-01T00:00:00Z",
+    "routing_key": "deg-ood-non-bom"
+  },
+  {
+    "request_id": "req-deg-006",
+    "query": "   \u200b\u200c\ufeff   ",
+    "eval_time_utc": "not-a-valid-timestamp",
+    "routing_key": "deg-empty-bad-ts"
+  }
+]

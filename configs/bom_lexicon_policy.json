@@ -1,0 +1,44 @@
+{
+  "tokenizer": {
+    "max_query_chars": 512,
+    "strip_zero_width": true,
+    "preserve_delimiters": false
+  },
+  "normalizer": {
+    "default_package_system": "IMPERIAL",
+    "infer_eia_three_digit_codes": true,
+    "strict_dielectric_match": true
+  },
+  "graph_search": {
+    "beam_width": 6,
+    "max_hops": 3,
+    "max_total_candidates": 18,
+    "hop_decay": 0.86,
+    "min_cumulative_weight": 0.25,
+    "enforce_electrical_guard": true,
+    "cache_max_entries": 256
+  },
+  "compliance_gate": {
+    "block_statuses": ["EOL", "PROHIBITED", "ROHS_RESTRICTED"],
+    "warn_statuses": ["NRND"],
+    "default_rohs_required": true,
+    "cache_max_entries": 256
+  },
+  "ranker": {
+    "temperature": 1.35,
+    "min_temperature": 0.1,
+    "max_temperature": 12.0,
+    "min_raw_logit": 0.85,
+    "max_free_energy": -0.45,
+    "min_token_coverage": 0.35,
+    "min_accept_probability": 0.38,
+    "min_margin_for_accept": 0.05,
+    "temp_grade_mismatch_penalty": 2.4,
+    "nrnd_warning_penalty": 0.9,
+    "package_match_bonus": 0.75
+  },
+  "release_ctrl": {
+    "default_canary_salt": "bom-lexicon-canary-v1",
+    "max_history_window": 100
+  }
+}
