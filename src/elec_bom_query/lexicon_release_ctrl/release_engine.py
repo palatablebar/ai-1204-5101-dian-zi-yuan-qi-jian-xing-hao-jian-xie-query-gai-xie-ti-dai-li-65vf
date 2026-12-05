@@ -5,7 +5,9 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
+import threading
 from datetime import datetime, timezone
+from typing import Callable
 
 from ..core.wal_registry import WalRegistry, canonical_sha256
 from .contracts import (
@@ -17,6 +19,8 @@ from .contracts import (
     ReleaseCommitRequest,
     VersionConflictError,
 )
+
+RoutingChangeListener = Callable[[CanaryRoutingState], None]
 
 
 def utc_now_iso() -> str:
@@ -44,6 +48,28 @@ class LexiconReleaseEngine:
     def __init__(self, registry: WalRegistry, default_canary_salt: str = "bom-lexicon-canary-v1") -> None:
         self._registry = registry
         self._default_salt = default_canary_salt
+        # Monotonic in-process routing generation: bumped on every successful pointer mutation so
+        # downstream edition pools can purge derived results of withdrawn editions (TRAP-61).
+        self._routing_epoch = 0
+        self._epoch_lock = threading.RLock()
+        self._listeners: tuple[RoutingChangeListener, ...] = ()
+
+    @property
+    def routing_epoch(self) -> int:
+        with self._epoch_lock:
+            return self._routing_epoch
+
+    def add_routing_change_listener(self, listener: RoutingChangeListener) -> None:
+        """Register a callback invoked after each successful canary/promote/rollback pointer switch."""
+        with self._epoch_lock:
+            self._listeners = (*self._listeners, listener)
+
+    def _emit_routing_changed(self, state: CanaryRoutingState) -> None:
+        with self._epoch_lock:
+            self._routing_epoch += 1
+            listeners = self._listeners
+        for listener in listeners:
+            listener(state)
 
     def _row_to_snapshot(self, row: sqlite3.Row, routed_via: str = "ACTIVE") -> EditionSnapshot:
         payload_dict = json.loads(row["payload_json"])
@@ -133,7 +159,11 @@ class LexiconReleaseEngine:
                 "SELECT * FROM lexicon_editions WHERE edition_version = ?;",
                 (next_ver,),
             ).fetchone()
-            return self._row_to_snapshot(saved, routed_via="ACTIVE" if request.activate_immediately else "CANARY")
+            snapshot = self._row_to_snapshot(saved, routed_via="ACTIVE" if request.activate_immediately else "CANARY")
+        # Pointer mutated (active promotion or canary attach): bump epoch and notify downstream pools.
+        if request.activate_immediately or request.canary_percent > 0:
+            self._emit_routing_changed(self.get_routing_state())
+        return snapshot
 
     def configure_canary(
         self,
@@ -170,7 +200,9 @@ class LexiconReleaseEngine:
                 """,
                 (canary_version, canary_percent if canary_version is not None else 0, effective_salt, now, expected_active_version),
             )
-        return self.get_routing_state()
+        state = self.get_routing_state()
+        self._emit_routing_changed(state)
+        return state
 
     def promote_or_rollback(self, target_version: int, expected_active_version: int) -> CanaryRoutingState:
         """Switch active pointer to target_version atomically (clears canary)."""
@@ -197,7 +229,10 @@ class LexiconReleaseEngine:
                 """,
                 (target_version, now, expected_active_version),
             )
-        return self.get_routing_state()
+        state = self.get_routing_state()
+        # Rollback/promotion: withdrawn canary artifacts must be purged downstream immediately (TRAP-61).
+        self._emit_routing_changed(state)
+        return state
 
     def get_routing_state(self) -> CanaryRoutingState:
         with self._registry.read_connection() as conn:

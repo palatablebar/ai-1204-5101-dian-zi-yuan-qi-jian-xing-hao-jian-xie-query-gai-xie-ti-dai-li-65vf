@@ -11,8 +11,9 @@
 - **M3 `bom_synonym_graph`**：基于活跃词典版本编译双向替代料同义图，采用 Tarjan 强连通分量检测与路径祖先防环机制消除同义环，通过受控束搜索（Beam Search）与电学参数兼容护栏防止扇出爆炸与耐压/介质降级漂移。
 - **M4 `eol_compliance_gate`**：按版本化规则执行停产（EOL）、禁用（PROHIBITED）、RoHS 不合规与不推荐新设计（NRND）拦截，严格按 UTC 半开生效窗 `[effective_from, effective_until)` 与严重度优先级生成结构化拦截单。
 - **M5 `temp_grade_ranker`**：基于最大偏移 Log-Sum-Exp 的数值稳定温度缩放 Softmax、验证集 NLL 温度校准与 ECE/Brier 指标评估，以及基于自由能与最大 Logit 的 OOD / 低覆盖拒识门控。
-- **M6 `lexicon_release_ctrl`**：SQLite WAL 模式下的词典世代管理、乐观锁提交（`expected_version`）、确定性灰度切流（Canary Split）、版本回滚与规范化 `config_hash` 广播。
+- **M6 `lexicon_release_ctrl`**：SQLite WAL 模式下的词典世代管理、乐观锁提交（`expected_version`）、确定性灰度切流（Canary Split）、版本回滚与规范化 `config_hash` 广播；每次指针切换单调递增 `routing_epoch`。
 - **M7 `rewrite_audit_log`**：每次改写执行的 WAL 审计台账持久化、临时文件 `fsync + os.replace` 原子 JSON 导出，以及跨词典版本的确定性回放核验。
+- **M8 双版灰度驻留池（`core/edition_pool.py`）**：M3/M4 各持线程安全有界 LRU 世代池，稳定版+灰度版双槽常驻、每槽独立缓存，交替查料零全图重编译；第三世代按 LRU 驱逐以守住内存上限；撤回/回滚经路由 epoch 即时清空旧版派生结果（无旧稿残留），并发下只读单一不可变世代（无新旧撕裂图谱）。
 
 ## 快速运行（零第三方依赖）
 

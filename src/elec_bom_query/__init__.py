@@ -83,6 +83,32 @@ class BomRewritePipeline:
             default_canary_salt=str(rel_cfg.get("default_canary_salt", "bom-lexicon-canary-v1")),
         )
         self.audit = RewriteAuditService(registry=registry)
+        # TRAP-61: every canary/rollback pointer switch advances a monotonic routing epoch in both
+        # downstream pools, so results left by a withdrawn edition are invalidated and recomputed
+        # on the next touch, with no old-edition residue.
+        self.releases.add_routing_change_listener(lambda _state: self.graph.on_routing_changed())
+        self.releases.add_routing_change_listener(lambda _state: self.compliance.on_routing_changed())
+
+    def withdraw_canary_edition(self) -> EditionSnapshot | None:
+        """Withdraw the current canary: release its compiled graph/rule slots and clear routing.
+
+        Returns the withdrawn canary snapshot, or ``None`` when no canary was attached. The stable
+        edition remains active and every canary-derived rewrite/compliance result is purged.
+        """
+        state = self.releases.get_routing_state()
+        if state.canary_version is None:
+            return None
+        canary = self.releases.get_edition(state.canary_version)
+        # Clear the canary pointer atomically (stable active version unchanged).
+        self.releases.set_canary(
+            canary_version=None,
+            canary_percent=0,
+            expected_active_version=state.active_version,
+        )
+        # Epoch already advanced via listener; explicitly drop the withdrawn slots as well.
+        self.graph.withdraw_edition(canary)
+        self.compliance.withdraw_edition(canary)
+        return canary
 
     def rewrite(
         self,

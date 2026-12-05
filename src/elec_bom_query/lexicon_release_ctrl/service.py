@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from ..core.wal_registry import WalRegistry
 from .contracts import (
@@ -23,6 +23,14 @@ class LexiconReleaseService:
     def __init__(self, registry: WalRegistry, default_canary_salt: str = "bom-lexicon-canary-v1") -> None:
         self._registry = registry
         self._engine = LexiconReleaseEngine(registry, default_canary_salt=default_canary_salt)
+
+    @property
+    def routing_epoch(self) -> int:
+        return self._engine.routing_epoch
+
+    def add_routing_change_listener(self, listener: Callable[[CanaryRoutingState], None]) -> None:
+        """Subscribe downstream pools to canary/promote/rollback pointer switches (TRAP-61)."""
+        self._engine.add_routing_change_listener(listener)
 
     def bootstrap_from_seed_file(self, seed_path: str | Path) -> EditionSnapshot:
         """Load initial edition from JSON seed if the WAL registry has no editions yet."""

@@ -16,13 +16,15 @@
     "hop_decay": 0.86,
     "min_cumulative_weight": 0.25,
     "enforce_electrical_guard": true,
-    "cache_max_entries": 256
+    "cache_max_entries": 256,
+    "max_resident_editions": 2
   },
   "compliance_gate": {
     "block_statuses": ["EOL", "PROHIBITED", "ROHS_RESTRICTED"],
     "warn_statuses": ["NRND"],
     "default_rohs_required": true,
-    "cache_max_entries": 256
+    "cache_max_entries": 256,
+    "max_resident_editions": 2
   },
   "ranker": {
     "temperature": 1.35,

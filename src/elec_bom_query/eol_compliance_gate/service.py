@@ -1,11 +1,17 @@
-"""Edition-bound service facade for EOL/RoHS compliance enforcement and intercept ticket generation."""
+"""Edition-pool service facade for EOL/RoHS compliance enforcement and intercept ticket generation.
+
+Dual-edition gray release (M8): compliance rule tables are compiled per edition and kept in the
+same bounded LRU residency pool as the synonym graph. Stable + canary rule tables stay resident,
+each with an independent verdict cache keyed by edition hash, so withdrawn/rollback editions never
+leave stale ALLOW/BLOCK verdicts behind (TRAP-54/61) and alternating queries never recompile.
+"""
 
 from __future__ import annotations
 
-from collections import OrderedDict
 from dataclasses import replace
 
 from ..bom_synonym_graph.contracts import RewriteCandidate, RewriteTreeResult
+from ..core.edition_pool import EditionArtifactPool
 from ..lexicon_release_ctrl.contracts import EditionSnapshot
 from .compliance_gate import (
     CompiledComplianceTable,
@@ -21,31 +27,32 @@ from .contracts import (
 
 
 class EolComplianceGateService:
-    """Enforces versioned EOL/RoHS effective windows and invalidates cache on edition drift (TRAP-54)."""
+    """Enforces versioned EOL/RoHS windows over a bounded pool of edition rule tables (TRAP-54/56/61)."""
 
     def __init__(self, config: ComplianceGateConfig | None = None) -> None:
         self._config = config or ComplianceGateConfig()
-        self._table: CompiledComplianceTable | None = None
-        self._bound_edition_id: str = ""
-        self._bound_config_hash: str = ""
-        self._cache: OrderedDict[tuple[str, str, str, tuple[str, ...]], ComplianceEvaluationResult] = OrderedDict()
-        self._hits = 0
-        self._misses = 0
-        self._invalidations = 0
+        self._pool = EditionArtifactPool[CompiledComplianceTable](
+            compile_fn=CompiledComplianceTable,
+            max_resident_editions=self._config.max_resident_editions,
+            max_cache_entries_per_edition=self._config.cache_max_entries,
+            pool_name="eol_compliance_gate",
+        )
 
-    def _ensure_bound(self, edition: EditionSnapshot) -> CompiledComplianceTable:
-        if (
-            self._table is None
-            or self._bound_edition_id != edition.edition_id
-            or self._bound_config_hash != edition.config_hash
-        ):
-            if self._bound_config_hash:
-                self._invalidations += 1
-            self._cache.clear()
-            self._table = CompiledComplianceTable(edition)
-            self._bound_edition_id = edition.edition_id
-            self._bound_config_hash = edition.config_hash
-        return self._table
+    @property
+    def config(self) -> ComplianceGateConfig:
+        return self._config
+
+    @property
+    def pool(self) -> EditionArtifactPool[CompiledComplianceTable]:
+        return self._pool
+
+    def on_routing_changed(self) -> int:
+        """Advance the routing epoch after a canary/rollback switch (TRAP-61 stale-result purge)."""
+        return self._pool.advance_routing_epoch()
+
+    def withdraw_edition(self, edition: EditionSnapshot) -> bool:
+        """Immediately release a withdrawn edition's rule table and all its cached verdicts."""
+        return self._pool.invalidate_edition(edition)
 
     def evaluate_tree(
         self,
@@ -67,7 +74,8 @@ class EolComplianceGateService:
         eval_time_utc: str | None = None,
     ) -> ComplianceEvaluationResult:
         """Evaluate an explicit candidate tuple against versioned EOL/RoHS rules."""
-        table = self._ensure_bound(edition)
+        slot = self._pool.get_slot(edition)
+        table = slot.artifact
         eval_dt, parsed_ok = parse_utc_timestamp(eval_time_utc)
         eval_iso = format_utc_iso(eval_dt)
         warnings: list[str] = []
@@ -77,13 +85,10 @@ class EolComplianceGateService:
         part_sig = tuple(f"{c.part_code}:{c.cumulative_weight:.6f}" for c in candidates)
         cache_key = (edition.edition_id, edition.config_hash, eval_iso, part_sig)
         if parsed_ok:
-            cached = self._cache.get(cache_key)
+            cached = self._pool.read_cached(edition, cache_key)
             if cached is not None:
-                self._cache.move_to_end(cache_key)
-                self._hits += 1
                 return replace(cached, cache_hit=True)
 
-        self._misses += 1
         passed, blocked, warned = evaluate_candidates_against_table(
             candidates=candidates,
             table=table,
@@ -101,17 +106,19 @@ class EolComplianceGateService:
             cache_hit=False,
         )
         if parsed_ok:
-            self._cache[cache_key] = result
-            if len(self._cache) > self._config.cache_max_entries:
-                self._cache.popitem(last=False)
+            self._pool.write_cached(edition, cache_key, result)
         return result
 
     def cache_telemetry(self) -> GateCacheTelemetry:
+        tel = self._pool.telemetry()
+        bound_id, bound_hash = self._pool.last_resident_identity()
         return GateCacheTelemetry(
-            bound_edition_id=self._bound_edition_id,
-            bound_config_hash=self._bound_config_hash,
-            hits=self._hits,
-            misses=self._misses,
-            invalidations=self._invalidations,
-            entries=len(self._cache),
+            bound_edition_id=bound_id,
+            bound_config_hash=bound_hash,
+            hits=tel.cache_hits,
+            misses=tel.cache_misses,
+            # TRAP-54: edition drift; TRAP-56: LRU evictions; TRAP-61: routing-epoch cache purges.
+            invalidations=tel.drift_purges + tel.routing_epoch_invalidations + tel.evictions,
+            entries=tel.total_cache_entries,
+            pool=tel.to_dict(),
         )

@@ -40,12 +40,13 @@ class InterceptDecision(str, Enum):
 
 @dataclass(frozen=True)
 class ComplianceGateConfig:
-    """Policy governing which statuses block vs warn and cache size bounds."""
+    """Policy governing which statuses block vs warn and cache/residency bounds."""
 
     block_statuses: tuple[str, ...] = ("EOL", "PROHIBITED", "ROHS_RESTRICTED")
     warn_statuses: tuple[str, ...] = ("NRND",)
     default_rohs_required: bool = True
     cache_max_entries: int = 256
+    max_resident_editions: int = 2
 
     @classmethod
     def from_dict(cls, data: dict[str, Any] | None) -> "ComplianceGateConfig":
@@ -56,6 +57,7 @@ class ComplianceGateConfig:
             warn_statuses=tuple(str(s).upper() for s in data.get("warn_statuses", ["NRND"])),
             default_rohs_required=bool(data.get("default_rohs_required", True)),
             cache_max_entries=max(8, int(data.get("cache_max_entries", 256))),
+            max_resident_editions=max(1, int(data.get("max_resident_editions", 2))),
         )
 
 
@@ -118,7 +120,7 @@ class EvaluatedCandidate:
 
 @dataclass(frozen=True)
 class GateCacheTelemetry:
-    """Edition-bound compliance gate cache statistics (TRAP-54)."""
+    """Edition-bound compliance gate cache statistics (TRAP-54) plus dual-edition pool view."""
 
     bound_edition_id: str
     bound_config_hash: str
@@ -126,6 +128,7 @@ class GateCacheTelemetry:
     misses: int
     invalidations: int
     entries: int
+    pool: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -135,6 +138,7 @@ class GateCacheTelemetry:
             "misses": self.misses,
             "invalidations": self.invalidations,
             "entries": self.entries,
+            "pool": self.pool,
         }
 
 

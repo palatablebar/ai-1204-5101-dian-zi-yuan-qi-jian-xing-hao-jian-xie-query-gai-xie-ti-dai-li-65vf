@@ -27,6 +27,8 @@ SUPPORTED_ROUTES: tuple[dict[str, str], ...] = (
     {"method": "GET", "path": "/api/v1/editions", "module": "lexicon_release_ctrl"},
     {"method": "POST", "path": "/api/v1/editions/release", "module": "lexicon_release_ctrl"},
     {"method": "POST", "path": "/api/v1/editions/canary", "module": "lexicon_release_ctrl"},
+    {"method": "POST", "path": "/api/v1/editions/canary/withdraw", "module": "lexicon_release_ctrl"},
+    {"method": "GET", "path": "/api/v1/edition-pools", "module": "lexicon_release_ctrl"},
     {"method": "GET", "path": "/api/v1/audit/records", "module": "rewrite_audit_log"},
     {"method": "POST", "path": "/api/v1/audit/replay", "module": "rewrite_audit_log"},
 )
@@ -88,6 +90,7 @@ class BomRequestHandler(BaseHTTPRequestHandler):
                         "active_edition": active.edition_id,
                         "active_version": active.edition_version,
                         "config_hash": active.config_hash,
+                        "routing_epoch": pipe.releases.routing_epoch,
                     },
                 )
                 return
@@ -101,7 +104,22 @@ class BomRequestHandler(BaseHTTPRequestHandler):
                 editions = [ed.to_summary_dict() for ed in pipe.releases.list_editions(limit=50)]
                 self._send_json(
                     HTTPStatus.OK,
-                    {"routing": routing.to_dict(), "editions": editions},
+                    {
+                        "routing": routing.to_dict(),
+                        "routing_epoch": pipe.releases.routing_epoch,
+                        "editions": editions,
+                    },
+                )
+                return
+
+            if path == "/api/v1/edition-pools":
+                self._send_json(
+                    HTTPStatus.OK,
+                    {
+                        "routing_epoch": pipe.releases.routing_epoch,
+                        "graph_pool": pipe.graph.cache_telemetry().to_dict(),
+                        "compliance_pool": pipe.compliance.cache_telemetry().to_dict(),
+                    },
                 )
                 return
 
@@ -231,6 +249,25 @@ class BomRequestHandler(BaseHTTPRequestHandler):
                     salt=body.get("canary_salt"),
                 )
                 self._send_json(HTTPStatus.OK, {"routing": state.to_dict()})
+                return
+
+            if path == "/api/v1/editions/canary/withdraw":
+                withdrawn = pipe.withdraw_canary_edition()
+                if withdrawn is None:
+                    self._send_json(
+                        HTTPStatus.OK,
+                        {"withdrawn": None, "routing": pipe.releases.get_routing_state().to_dict()},
+                    )
+                else:
+                    self._send_json(
+                        HTTPStatus.OK,
+                        {
+                            "withdrawn": withdrawn.to_summary_dict(),
+                            "routing": pipe.releases.get_routing_state().to_dict(),
+                            "graph_pool": pipe.graph.cache_telemetry().to_dict(),
+                            "compliance_pool": pipe.compliance.cache_telemetry().to_dict(),
+                        },
+                    )
                 return
 
             if path == "/api/v1/audit/replay":

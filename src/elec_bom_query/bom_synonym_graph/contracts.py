@@ -8,7 +8,7 @@ from typing import Any
 
 @dataclass(frozen=True)
 class GraphSearchConfig:
-    """Bounds controlling beam width, hop depth, decay, and electrical drift guards (TRAP-49)."""
+    """Bounds controlling beam width, hop depth, decay, electrical drift guards (TRAP-49), and residency."""
 
     beam_width: int = 6
     max_hops: int = 3
@@ -17,6 +17,7 @@ class GraphSearchConfig:
     min_cumulative_weight: float = 0.25
     enforce_electrical_guard: bool = True
     cache_max_entries: int = 256
+    max_resident_editions: int = 2
 
     @classmethod
     def from_dict(cls, data: dict[str, Any] | None) -> "GraphSearchConfig":
@@ -30,6 +31,7 @@ class GraphSearchConfig:
             min_cumulative_weight=max(0.0, min(1.0, float(data.get("min_cumulative_weight", 0.25)))),
             enforce_electrical_guard=bool(data.get("enforce_electrical_guard", True)),
             cache_max_entries=max(8, int(data.get("cache_max_entries", 256))),
+            max_resident_editions=max(1, int(data.get("max_resident_editions", 2))),
         )
 
 
@@ -133,7 +135,7 @@ class RewriteCandidate:
 
 @dataclass(frozen=True)
 class CacheTelemetry:
-    """Edition-bound cache hit/miss and invalidation counters (TRAP-54)."""
+    """Edition-bound cache hit/miss and invalidation counters (TRAP-54) plus dual-edition pool view."""
 
     bound_edition_id: str
     bound_config_hash: str
@@ -141,6 +143,7 @@ class CacheTelemetry:
     misses: int
     invalidations: int
     entries: int
+    pool: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -150,6 +153,7 @@ class CacheTelemetry:
             "misses": self.misses,
             "invalidations": self.invalidations,
             "entries": self.entries,
+            "pool": self.pool,
         }
 
 
